@@ -1,7 +1,7 @@
 import { type RelativePathString } from "expo-router"
 
+import { type CarOption } from "@/api/utils"
 import {
-  type Car,
   type Notification,
   type NotificationsFilters,
 } from "@/firebase/utils"
@@ -145,7 +145,7 @@ export const get1MonthTimestamps = () => {
   return { startTimestamp, endTimestamp }
 }
 
-export const getCarsSelectOptions = (carsList: Car[]) => {
+export const getCarsSelectOptions = (carsList: CarOption[]) => {
   const carsSelectOptions: SelectOption[] = carsList.map(({ id }) => ({
     value: id,
   }))

@@ -13,6 +13,9 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore"
+
+import { type Council } from "@/api/utils"
+
 import { firebaseAuth, firestore } from "./config"
 
 const withErrorPropagation =
@@ -64,35 +67,6 @@ export const getQuestions = withErrorPropagation(
     return questionsSnapshot.data() as QuestionDoc
   },
 )
-
-export type Council = "PSV" | "Cornwall"
-
-export type Car = {
-  id: string
-  council: Council
-  isRental: boolean
-}
-
-export const getCars = withErrorPropagation(async () => {
-  const carsRef = collection(firestore, "cars")
-  const carsSnapshot = await getDocs(carsRef)
-
-  if (carsSnapshot.empty) {
-    return []
-  }
-
-  const snapshotDocs = carsSnapshot.docs
-
-  return snapshotDocs.map((doc) => {
-    const { council, isRental } = doc.data() as Omit<Car, "id">
-
-    return {
-      id: doc.id,
-      council,
-      isRental,
-    }
-  })
-})
 
 export type  CheckAnswer = {
   label: string

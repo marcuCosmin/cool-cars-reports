@@ -4,12 +4,12 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit"
 
-import { getCars, type Car } from "@/firebase/utils"
+import { getCarsOptions, type CarOption } from "@/api/utils"
 
 type SelectedCarState = {
   isLoading: boolean
-  selectedCar: Car
-  carsList: Car[]
+  selectedCar: CarOption
+  carsList: CarOption[]
   error: string
 }
 
@@ -24,7 +24,7 @@ const initialState: SelectedCarState = {
   error: "",
 }
 
-export const fetchCars = createAsyncThunk("cars/fetch", getCars)
+export const fetchCars = createAsyncThunk("cars/fetch", getCarsOptions)
 
 const carsSlice = createSlice({
   name: "selectedCar",

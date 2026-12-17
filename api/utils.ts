@@ -2,6 +2,20 @@ import { type CheckAnswer, type OdoReading } from "@/firebase/utils"
 
 import { executeApiRequest } from "./config"
 
+export type Council = "PSV" | "Cornwall"
+
+export type CarOption = {
+  id: string
+  council: Council
+  isRental: boolean
+}
+
+export const getCarsOptions = () =>
+  executeApiRequest<CarOption[]>({
+    path: "/cars/options",
+    method: "GET",
+  })
+
 type PostCheckAnswersPayload = {
   answers: CheckAnswer[]
   odoReading: OdoReading
@@ -14,7 +28,7 @@ export type PostCheckAnswersResponse = {
 }
 export const postCheckAnswers = (payload: PostCheckAnswersPayload) =>
   executeApiRequest<PostCheckAnswersResponse>({
-    path: "/checks",
+    path: "/cars/checks",
     method: "POST",
     payload,
   })
@@ -27,7 +41,7 @@ type PostIncidentPayload = {
 
 export const postIncident = (payload: PostIncidentPayload) =>
   executeApiRequest({
-    path: "/incidents",
+    path: "/cars/incidents",
     method: "POST",
     payload,
   })

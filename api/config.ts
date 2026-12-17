@@ -1,6 +1,6 @@
 import { firebaseAuth } from "@/firebase/config"
 
-const baseUrl = `${process.env.EXPO_PUBLIC_API_URL}/cars`
+const baseUrl = process.env.EXPO_PUBLIC_API_URL
 
 type ApiErrorResponse = {
   error: string
@@ -10,29 +10,30 @@ type ApiDataResponse = {
   message: string
 }
 
-type ExecuteApiRequestProps = {
-  path: "/incidents" | "/checks"
-  method: "POST"
-  payload: Record<string, unknown>
-}
+type ExecuteApiRequestProps =
+  | {
+      path: "/cars/options"
+      method: "GET"
+    }
+  | {
+      path: "/cars/incidents" | "/cars/checks"
+      method: "POST"
+      payload: Record<string, unknown>
+    }
 
-export const executeApiRequest = async <
-  Response extends Record<string, unknown> = ApiDataResponse
->({
-  path,
-  method,
-  payload,
-}: ExecuteApiRequestProps) => {
+export const executeApiRequest = async <Response = ApiDataResponse>(
+  props: ExecuteApiRequestProps,
+) => {
   const request = async () => {
     const idToken = await firebaseAuth.currentUser?.getIdToken()
 
-    const response = await fetch(`${baseUrl}${path}`, {
-      method,
+    const response = await fetch(`${baseUrl}${props.path}`, {
+      method: props.method,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${idToken}`,
       },
-      body: JSON.stringify(payload),
+      body: "payload" in props ? JSON.stringify(props.payload) : undefined,
     })
 
     const data: Response | ApiErrorResponse = await response.json()
