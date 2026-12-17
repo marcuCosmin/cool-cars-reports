@@ -1,5 +1,7 @@
 import { firebaseAuth } from "@/firebase/config"
 
+import { type QuestionsCategory } from "./utils"
+
 const baseUrl = process.env.EXPO_PUBLIC_API_URL
 
 type ApiErrorResponse = {
@@ -12,7 +14,7 @@ type ApiDataResponse = {
 
 type ExecuteApiRequestProps =
   | {
-      path: "/cars/options"
+      path: "/cars/options" | `/reports-config/${QuestionsCategory}`
       method: "GET"
     }
   | {

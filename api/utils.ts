@@ -1,4 +1,8 @@
-import { type CheckAnswer, type OdoReading } from "@/firebase/utils"
+import {
+  type CheckAnswer,
+  type OdoReading,
+  type QuestionSection,
+} from "@/firebase/utils"
 
 import { executeApiRequest } from "./config"
 
@@ -13,6 +17,28 @@ export type CarOption = {
 export const getCarsOptions = () =>
   executeApiRequest<CarOption[]>({
     path: "/cars/options",
+    method: "GET",
+  })
+
+export type QuestionsCategory =
+  | "psv-questions"
+  | "non-psv-questions"
+  | "rental-questions"
+
+export type Question = {
+  label: string
+  section: QuestionSection
+  showNotApplicable?: boolean
+  isBlocking?: boolean
+}
+
+type QuestionDoc = {
+  questions: Question[]
+}
+
+export const getQuestions = (category: QuestionsCategory) =>
+  executeApiRequest<QuestionDoc>({
+    path: `/reports-config/${category}`,
     method: "GET",
   })
 

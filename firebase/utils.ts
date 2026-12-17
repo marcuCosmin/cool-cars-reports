@@ -43,31 +43,6 @@ export const QUESTION_SECTIONS = ["interior", "exterior", "driver"] as const
 
 export type QuestionSection = (typeof QUESTION_SECTIONS)[number]
 
-export type Question = {
-  label: string
-  section: QuestionSection
-  showNotApplicable?: boolean
-  isBlocking?: boolean
-}
-
-export type QuestionDoc = {
-  questions: Question[]
-}
-
-export const getQuestions = withErrorPropagation(
-  async (questionsPath: string) => {
-    const questionsRef = doc(firestore, "reports-config", questionsPath)
-
-    const questionsSnapshot = await getDoc(questionsRef)
-
-    if (!questionsSnapshot.exists()) {
-      return
-    }
-
-    return questionsSnapshot.data() as QuestionDoc
-  },
-)
-
 export type  CheckAnswer = {
   label: string
   section: QuestionSection

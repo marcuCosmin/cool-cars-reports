@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 
-import { getQuestions, type Question } from "@/firebase/utils"
+import { getQuestions, type Question } from "@/api/utils"
 
 type QuestionsState = {
   isLoading: boolean
@@ -28,14 +28,6 @@ const questionsSlice = createSlice({
     })
     builder.addCase(fetchQuestions.fulfilled, (state, action) => {
       state.isLoading = false
-
-      if (!action.payload) {
-        state.items = []
-        state.error = FETCH_ERROR
-
-        return
-      }
-
       state.items = action.payload.questions
       state.error = ""
     })

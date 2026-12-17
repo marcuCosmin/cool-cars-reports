@@ -1,10 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit"
 
-import {
-  type CheckAnswer,
-  type Question,
-  type QuestionSection,
-} from "@/firebase/utils"
+import { type Question } from "@/api/utils"
+import { type CheckAnswer, type QuestionSection } from "@/firebase/utils"
 
 import { isAnswerDetailsValid } from "@/components/core/FaultDetails/FaultDetails.utils"
 
