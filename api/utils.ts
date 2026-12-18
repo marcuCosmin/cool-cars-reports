@@ -54,7 +54,7 @@ export type PostCheckAnswersResponse = {
 }
 export const postCheckAnswers = (payload: PostCheckAnswersPayload) =>
   executeApiRequest<PostCheckAnswersResponse>({
-    path: "/cars/checks",
+    path: "/checks",
     method: "POST",
     payload,
   })
