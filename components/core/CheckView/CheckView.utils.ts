@@ -1,10 +1,11 @@
+import { type CheckFault } from "@/api/utils"
 import { type CheckAnswer } from "@/firebase/utils"
 
-import type { AnswerWithFault, CheckViewFaults } from "./CheckView.model"
+import type { AnswerWithFault } from "./CheckView.model"
 
 type MapAnswersToFaultsProps = {
   answers: CheckAnswer[]
-  faults: CheckViewFaults
+  faults: CheckFault[]
 }
 
 export const mapAnswersToFaults = ({
@@ -14,7 +15,7 @@ export const mapAnswersToFaults = ({
   answers.map((answer) => {
     const { label } = answer
 
-    const fault = faults[label]
+    const fault = faults.find(({ question }) => question === label)
 
     if (!fault) {
       return answer

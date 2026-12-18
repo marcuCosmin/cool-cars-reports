@@ -1,9 +1,6 @@
-import { type CheckAnswer, type FaultDoc } from "@/firebase/utils"
-
-export type CheckViewFaults = {
-  [description: string]: Omit<FaultDoc, "description">
-}
+import { type CheckFault } from "@/api/utils"
+import { type CheckAnswer } from "@/firebase/utils"
 
 export type AnswerWithFault = CheckAnswer & {
-  fault?: Pick<FaultDoc, "status">
+  fault?: Pick<CheckFault, "status">
 }

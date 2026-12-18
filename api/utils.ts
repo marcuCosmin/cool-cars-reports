@@ -42,6 +42,24 @@ export const getQuestions = (category: QuestionsCategory) =>
     method: "GET",
   })
 
+export type CheckFault = {
+  question: string
+  status: "pending" | "resolved"
+}
+
+export type FullCheck = {
+  creationTimestamp: number
+  odoReading: OdoReading
+  answers: CheckAnswer[]
+  faults: CheckFault[]
+}
+
+export const getCheck = (checkId: string) =>
+  executeApiRequest<FullCheck>({
+    path: `/checks/${checkId}`,
+    method: "GET",
+  })
+
 type PostCheckAnswersPayload = {
   answers: CheckAnswer[]
   odoReading: OdoReading

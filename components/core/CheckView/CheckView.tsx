@@ -1,23 +1,17 @@
 import { useMemo, useState } from "react"
 
-import {
-  QUESTION_SECTIONS,
-  type CheckDoc,
-  type QuestionSection,
-} from "@/firebase/utils"
+import { type FullCheck } from "@/api/utils"
+import { QUESTION_SECTIONS, type QuestionSection } from "@/firebase/utils"
 
 import { useStyles } from "@/hooks/useStyles"
 import { type Theme } from "@/hooks/useTheme"
 
-import { LoadingView } from "@/components/basic/LoadingView/LoadingView"
 import { Tab } from "@/components/basic/Tab/Tab"
 import { Typography } from "@/components/basic/Typography"
 import { View } from "@/components/basic/View"
 
 import { groupBySection } from "@/utils/groupBySection"
 import { parseTimestampForDisplay } from "@/utils/parseTimestampForDisplay"
-
-import { useCheckFaults } from "./useCheckFaults"
 
 import { OdoReadingView } from "./OdoReadingView"
 import { QuestionsView } from "./QuestionsView"
@@ -57,23 +51,12 @@ const tabOptions = [
   },
 ]
 
-type CheckViewProps = CheckDoc & {
-  checkId: string
-  carId: string
-}
-
 export const CheckView = ({
   creationTimestamp,
-  checkId,
-  carId,
   odoReading,
   answers,
-}: CheckViewProps) => {
-  const { faults, isLoading: isLoadingFaults } = useCheckFaults({
-    carId,
-    checkId,
-  })
-
+  faults,
+}: FullCheck) => {
   const answersBySection = useMemo(
     () => groupBySection(mapAnswersToFaults({ faults, answers })),
     [answers, faults],
@@ -95,10 +78,6 @@ export const CheckView = ({
   const parsedTimestamp = parseTimestampForDisplay({
     timestamp: creationTimestamp,
   })
-
-  if (isLoadingFaults) {
-    return <LoadingView text="Loading check details..." />
-  }
 
   return (
     <View style={styles.mainView}>

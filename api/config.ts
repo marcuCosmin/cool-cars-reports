@@ -14,7 +14,10 @@ type ApiDataResponse = {
 
 type ExecuteApiRequestProps =
   | {
-      path: "/cars/options" | `/reports-config/${QuestionsCategory}`
+      path:
+        | "/cars/options"
+        | `/reports-config/${QuestionsCategory}`
+        | `/checks/${string}`
       method: "GET"
     }
   | {

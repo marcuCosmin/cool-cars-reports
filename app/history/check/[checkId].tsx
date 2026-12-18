@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
 
-import { CheckDoc, getCheck } from "@/firebase/utils"
+import { type FullCheck, getCheck } from "@/api/utils"
 
 import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
 import { useStyles } from "@/hooks/useStyles"
@@ -22,15 +22,14 @@ const getStyles = () =>
   } as const)
 
 type LocalSearchParams = {
-  carId: string
   checkId: string
 }
 
 const Check = () => {
   const styles = useStyles(getStyles)
   const theme = useTheme()
-  const [check, setCheck] = useState<CheckDoc>()
-  const { carId, checkId } = useLocalSearchParams<LocalSearchParams>()
+  const [check, setCheck] = useState<FullCheck>()
+  const { checkId } = useLocalSearchParams<LocalSearchParams>()
 
   const { isLoading, handleAsyncRequest: handleGetCheck } =
     useAsyncRequestHandler({
@@ -44,7 +43,7 @@ const Check = () => {
 
       setCheck(check)
     })()
-  }, [carId, checkId])
+  }, [checkId, handleGetCheck])
 
   if (isLoading) {
     return <LoadingView text="Loading check details..." />
@@ -63,7 +62,7 @@ const Check = () => {
     )
   }
 
-  return <CheckView {...check} checkId={checkId} carId={carId} />
+  return <CheckView {...check} />
 }
 
 export default Check

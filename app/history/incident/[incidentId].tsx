@@ -47,12 +47,11 @@ const getStyles = (theme: Theme) =>
   } as const)
 
 type LocalSearchParams = {
-  carId: string
   incidentId: string
 }
 
 const Incident = () => {
-  const { carId, incidentId } = useLocalSearchParams<LocalSearchParams>()
+  const { incidentId } = useLocalSearchParams<LocalSearchParams>()
   const styles = useStyles(getStyles)
 
   const [incident, setIncident] = useState<IncidentDoc>()
@@ -68,7 +67,7 @@ const Incident = () => {
 
       setIncident(fetchedIncident)
     })()
-  }, [carId, incidentId])
+  }, [incidentId, handleGetIncident])
 
   if (isLoading) {
     return <LoadingView text="Loading incident details..." />

@@ -24,7 +24,7 @@ export const getNotificationItemConfig = ({
   bulkCount = 1,
 }: GetNotificationConfigProps) => {
   const redirectUrl =
-    `/history/${carId}/${reference.path}/${reference.id}` as RelativePathString
+    `/history/${reference.path}/${reference.id}` as RelativePathString
 
   let message: string
 
