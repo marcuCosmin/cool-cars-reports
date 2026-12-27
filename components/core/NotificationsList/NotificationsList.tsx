@@ -1,7 +1,7 @@
 import { useCallback } from "react"
 import { FlatList, type ListRenderItemInfo } from "react-native"
 
-import { type Notification } from "@/firebase/utils"
+import { type Notification } from "@/api/utils"
 
 import { useStyles } from "@/hooks/useStyles"
 import { type Theme } from "@/hooks/useTheme"

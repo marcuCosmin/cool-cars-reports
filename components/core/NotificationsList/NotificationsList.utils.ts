@@ -1,14 +1,17 @@
 import { type RelativePathString } from "expo-router"
 
-import { type CarOption } from "@/api/utils"
 import {
+  type CarOption,
+  type GetNotificationsQuery,
   type Notification,
-  type NotificationsFilters,
-} from "@/firebase/utils"
+} from "@/api/utils"
 
 import { type SelectOption } from "@/components/basic/Select"
 
-import type { FiltersAction } from "./NotificationsList.model"
+import type {
+  FiltersAction,
+  NotificationsFilters,
+} from "./NotificationsList.model"
 
 type GetNotificationConfigProps = Pick<
   Notification,
@@ -88,12 +91,33 @@ export const filtersReducer = (
   }
 }
 
-const getEndTimestamp = () => {
-  const currentDate = new Date()
-  currentDate.setHours(23, 59, 59, 999)
+const notificationTypesByFilter: Record<
+  NotificationsFilters["type"],
+  Notification["type"][]
+> = {
+  all: [],
+  check: ["check"],
+  fault: ["fault", "fault-resolved"],
+  incident: ["incident", "incident-resolved"],
+}
 
-  const endTimestamp = currentDate.getTime()
-  return endTimestamp
+export const getNotificationsQuery = ({
+  carId,
+  type,
+  startDate,
+  endDate,
+}: NotificationsFilters): GetNotificationsQuery => ({
+  carId: carId === "all" ? undefined : carId,
+  type: notificationTypesByFilter[type],
+  from: startDate ?? undefined,
+  to: endDate ?? undefined,
+})
+
+export const getEndTimestamp = (timestamp = Date.now()) => {
+  const date = new Date(timestamp)
+  date.setHours(23, 59, 59, 999)
+
+  return date.getTime()
 }
 
 export const get1WeekTimestamps = () => {

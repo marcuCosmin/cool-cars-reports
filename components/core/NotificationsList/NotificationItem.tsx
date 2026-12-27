@@ -1,8 +1,6 @@
 import { router } from "expo-router"
 
-import { markNotificationAsViewed, type Notification } from "@/firebase/utils"
-
-import { useAppSelector } from "@/redux/config"
+import { markNotificationAsViewed, type Notification } from "@/api/utils"
 
 import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
 import { useStyles } from "@/hooks/useStyles"
@@ -50,7 +48,6 @@ export const NotificationItem = ({
   id,
 }: Notification) => {
   const styles = useStyles(getStyles)
-  const uid = useAppSelector(({ user }) => user.uid)
   const { handleAsyncRequest: handleMarkNotificationAsViewed } =
     useAsyncRequestHandler({
       request: markNotificationAsViewed,
@@ -68,10 +65,7 @@ export const NotificationItem = ({
 
   const onClick = async () => {
     if (!viewed) {
-      await handleMarkNotificationAsViewed({
-        uid: uid as string,
-        notificationId: id,
-      })
+      await handleMarkNotificationAsViewed(id)
     }
 
     router.dismissTo(redirectUrl)

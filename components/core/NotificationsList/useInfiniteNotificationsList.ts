@@ -1,18 +1,22 @@
 import { useEffect, useReducer, useRef, useState } from "react"
 
 import {
-  getNotificationsChunk,
+  getNotifications,
+  type GetNotificationsQuery,
   type Notification,
-  type NotificationsFilters,
-} from "@/firebase/utils"
-
-import { useAppSelector } from "@/redux/config"
+} from "@/api/utils"
 
 import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
 
-import { filtersReducer } from "./NotificationsList.utils"
+import {
+  filtersReducer,
+  getNotificationsQuery,
+} from "./NotificationsList.utils"
 
-import type { FiltersAction } from "./NotificationsList.model"
+import type {
+  FiltersAction,
+  NotificationsFilters,
+} from "./NotificationsList.model"
 
 const filtersInitialState: NotificationsFilters = {
   type: "all",
@@ -26,59 +30,53 @@ export const useInfiniteNotificationsList = () => {
     NotificationsFilters,
     FiltersAction
   >(filtersReducer, filtersInitialState)
-  const [lastRefValue, setLastRefValue] = useState<number | undefined>()
+  const [nextCursor, setNextCursor] = useState<number | null>(null)
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const [canFetchMore, setCanFetchMore] = useState(true)
   const isFirstTimeLoadingRef = useRef(true)
-  const uid = useAppSelector(({ user }) => user.uid)
+  const latestQueryRef = useRef<GetNotificationsQuery>(null)
 
   const { isLoading, handleAsyncRequest: handleInitialNotificationsLoad } =
     useAsyncRequestHandler({
-      request: getNotificationsChunk,
+      request: getNotifications,
       isLoadingByDefault: true,
     })
   const { handleAsyncRequest: handleNextNotificationsLoad } =
     useAsyncRequestHandler({
-      request: getNotificationsChunk,
+      request: getNotifications,
     })
 
   const loadInitialChunk = async () => {
-    const notifications = await handleInitialNotificationsLoad({
-      uid,
-      filters,
-    })
+    const query = getNotificationsQuery(filters)
+    latestQueryRef.current = query
+    setNextCursor(null)
 
-    if (!notifications) {
-      setCanFetchMore(false)
-      isFirstTimeLoadingRef.current = false
+    const page = await handleInitialNotificationsLoad(query)
+    isFirstTimeLoadingRef.current = false
+
+    if (!page || query !== latestQueryRef.current) {
       return
     }
 
-    setNotifications(notifications)
-    const lastNotification = notifications[notifications.length - 1]
-    setLastRefValue(lastNotification.creationTimestamp)
-    isFirstTimeLoadingRef.current = false
+    setNotifications(page.data)
+    setNextCursor(page.nextCursor)
   }
 
   const loadNextNotificationsChunk = async () => {
-    if (!canFetchMore) {
+    if (nextCursor === null) {
       return
     }
 
-    const notifications = await handleNextNotificationsLoad({
-      uid,
-      lastRefValue,
-      filters,
-    })
+    const query = { ...getNotificationsQuery(filters), cursor: nextCursor }
+    latestQueryRef.current = query
 
-    if (!notifications) {
-      setCanFetchMore(false)
+    const page = await handleNextNotificationsLoad(query)
+
+    if (!page || query !== latestQueryRef.current) {
       return
     }
 
-    setNotifications((prev) => [...prev, ...notifications])
-    const lastNotification = notifications[notifications.length - 1]
-    setLastRefValue(lastNotification.creationTimestamp)
+    setNotifications((prev) => [...prev, ...page.data])
+    setNextCursor(page.nextCursor)
   }
 
   useEffect(() => {

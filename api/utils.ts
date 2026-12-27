@@ -89,3 +89,62 @@ export const postIncident = (payload: PostIncidentPayload) =>
     method: "POST",
     payload,
   })
+
+export type Notification = {
+  id: string
+  creationTimestamp: number
+  viewed: boolean
+  carId: string
+  bulkCount?: number
+  type: "check" | "fault" | "fault-resolved" | "incident" | "incident-resolved"
+  reference: {
+    id: string
+    path: "check" | "incident"
+  }
+}
+
+export type GetNotificationsQuery = {
+  carId?: string
+  type?: Notification["type"][]
+  from?: number
+  to?: number
+  cursor?: number
+}
+
+type GetNotificationsResponse = {
+  data: Notification[]
+  nextCursor: number | null
+}
+
+export const getNotifications = (query: GetNotificationsQuery) => {
+  const searchParams = new URLSearchParams(
+    Object.entries(query).flatMap(([param, value]) =>
+      [value]
+        .flat()
+        .filter((paramValue) => paramValue !== undefined)
+        .map((paramValue) => [param, String(paramValue)]),
+    ),
+  )
+
+  return executeApiRequest<GetNotificationsResponse>({
+    path: `/users/me/notifications?${searchParams.toString()}`,
+    method: "GET",
+  })
+}
+
+type GetUnreadNotificationsCountResponse = {
+  count: number
+}
+
+export const getUnreadNotificationsCount = () =>
+  executeApiRequest<GetUnreadNotificationsCountResponse>({
+    path: "/users/me/notifications/unread-count",
+    method: "GET",
+  })
+
+export const markNotificationAsViewed = (notificationId: string) =>
+  executeApiRequest({
+    path: `/users/me/notifications/${notificationId}`,
+    method: "PATCH",
+    payload: { viewed: true },
+  })

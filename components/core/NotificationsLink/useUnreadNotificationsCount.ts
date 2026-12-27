@@ -1,35 +1,29 @@
+import { useSegments } from "expo-router"
 import { useEffect, useState } from "react"
 
-import { firestore } from "@/firebase/config"
-import { collection, onSnapshot, query, where } from "firebase/firestore"
+import { getUnreadNotificationsCount } from "@/api/utils"
 
-import { useAppSelector } from "@/redux/config"
+import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
 
 export const useUnreadNotificationsCount = () => {
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0)
-  const uid = useAppSelector(({ user }) => user.uid)
+  const [currentScreen] = useSegments()
+  const { handleAsyncRequest: handleGetUnreadNotificationsCount } =
+    useAsyncRequestHandler({
+      request: getUnreadNotificationsCount,
+    })
 
   useEffect(() => {
-    if (!uid) {
-      return
-    }
+    ;(async () => {
+      const response = await handleGetUnreadNotificationsCount()
 
-    const notificationsRef = query(
-      collection(firestore, "users", uid, "notifications"),
-      where("viewed", "==", false)
-    )
-
-    const removeNotificationsListener = onSnapshot(
-      notificationsRef,
-      (snapshot) => {
-        const snapshotSize = snapshot.size
-
-        setUnreadNotificationsCount(snapshotSize)
+      if (!response) {
+        return
       }
-    )
 
-    return removeNotificationsListener
-  }, [uid])
+      setUnreadNotificationsCount(response.count)
+    })()
+  }, [currentScreen, handleGetUnreadNotificationsCount])
 
   return { unreadNotificationsCount }
 }

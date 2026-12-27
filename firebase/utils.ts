@@ -8,9 +8,6 @@ import {
   limit,
   orderBy,
   query,
-  QueryConstraint,
-  startAfter,
-  updateDoc,
   where,
 } from "firebase/firestore"
 
@@ -92,111 +89,6 @@ export const getIncident = withErrorPropagation(async (incidentId: string) => {
 
   return incident
 })
-
-type ReportsNotificationType =
-  | "incident"
-  | "check"
-  | "fault"
-  | "fault-resolved"
-  | "incident-resolved"
-
-export type Notification = {
-  id: string
-  creationTimestamp: number
-  viewed: boolean
-  carId: string
-  bulkCount?: number
-  type: ReportsNotificationType
-  reference: {
-    path: ReportsNotificationType
-    id: string
-  }
-}
-
-export type NotificationsFilters = {
-  carId: string
-  type: "all" | Notification["type"]
-  startDate: number | null
-  endDate: number | null
-}
-
-const getNotificationTypeConstraint = (type: Notification["type"]) => {
-  switch (type) {
-    case "fault":
-      return where("type", "in", ["fault", "fault-resolved"])
-    case "incident":
-      return where("type", "in", ["incident", "incident-resolved"])
-    default:
-      return where("type", "==", type)
-  }
-}
-
-type GetNotificationsChunkProps = {
-  uid: string
-  lastRefValue?: number
-  filters: NotificationsFilters
-}
-
-export const getNotificationsChunk = withErrorPropagation(
-  async ({ uid, lastRefValue, filters }: GetNotificationsChunkProps) => {
-    const notificationsRef = collection(
-      firestore,
-      "users",
-      uid,
-      "notifications",
-    )
-
-    const queryConstraints = [
-      orderBy("creationTimestamp", "desc"),
-      lastRefValue && startAfter(lastRefValue),
-      filters.type !== "all" && getNotificationTypeConstraint(filters.type),
-      filters.startDate && where("creationTimestamp", ">=", filters.startDate),
-      filters.endDate && where("creationTimestamp", "<=", filters.endDate),
-      filters.carId !== "all" && where("carId", "==", filters.carId),
-      limit(5),
-    ].filter(Boolean) as QueryConstraint[]
-
-    const notificationsQuery = query(notificationsRef, ...queryConstraints)
-
-    const notificationsSnapshot = await getDocs(notificationsQuery)
-
-    if (notificationsSnapshot.empty) {
-      return []
-    }
-
-    const notificationsDocs = notificationsSnapshot.docs
-
-    const notifications = notificationsDocs.map((doc) => {
-      const data = doc.data() as Omit<Notification, "id">
-
-      return {
-        id: doc.id,
-        ...data,
-      }
-    })
-
-    return notifications
-  },
-)
-
-type MarkNotificationAsViewedProps = {
-  uid: string
-  notificationId: string
-}
-
-export const markNotificationAsViewed = withErrorPropagation(
-  async ({ uid, notificationId }: MarkNotificationAsViewedProps) => {
-    const notificationRef = doc(
-      firestore,
-      "users",
-      uid,
-      "notifications",
-      notificationId,
-    )
-
-    await updateDoc(notificationRef, { viewed: true })
-  },
-)
 
 export const signIn = withErrorPropagation((authToken: string) =>
   signInWithCustomToken(firebaseAuth, authToken),

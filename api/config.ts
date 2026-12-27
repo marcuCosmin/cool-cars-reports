@@ -18,12 +18,19 @@ type ExecuteApiRequestProps =
         | "/cars/options"
         | `/reports-config/${QuestionsCategory}`
         | `/checks/${string}`
+        | `/users/me/notifications?${string}`
+        | "/users/me/notifications/unread-count"
       method: "GET"
     }
   | {
       path: "/cars/incidents" | "/checks"
       method: "POST"
       payload: Record<string, unknown>
+    }
+  | {
+      path: `/users/me/notifications/${string}`
+      method: "PATCH"
+      payload: { viewed: true }
     }
 
 export const executeApiRequest = async <Response = ApiDataResponse>(

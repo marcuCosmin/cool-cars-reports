@@ -1,7 +1,5 @@
 import { useState, type ActionDispatch } from "react"
 
-import { type NotificationsFilters as NotificationsFiltersType } from "@/firebase/utils"
-
 import { useAppSelector } from "@/redux/config"
 
 import { useStyles } from "@/hooks/useStyles"
@@ -18,9 +16,13 @@ import {
   get1WeekTimestamps,
   get2WeeksTimestamps,
   getCarsSelectOptions,
+  getEndTimestamp,
 } from "./NotificationsList.utils"
 
-import type { FiltersAction } from "./NotificationsList.model"
+import type {
+  FiltersAction,
+  NotificationsFilters as NotificationsFiltersType,
+} from "./NotificationsList.model"
 
 const getStyles = (theme: Theme) =>
   ({
@@ -89,7 +91,7 @@ export const NotificationsFilters = ({
   const onStartDateChange = (date: number) =>
     dispatchFilters({ type: "SET_START_DATE", payload: date })
   const onEndDateChange = (date: number) =>
-    dispatchFilters({ type: "SET_END_DATE", payload: date })
+    dispatchFilters({ type: "SET_END_DATE", payload: getEndTimestamp(date) })
   const onCarIdChange = (carId: string) =>
     dispatchFilters({ type: "SET_CAR_ID", payload: carId })
 
