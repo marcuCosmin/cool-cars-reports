@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
 import { ScrollView } from "react-native"
 
-import { getIncident, type IncidentDoc } from "@/firebase/utils"
+import { getIncident, type IncidentDoc } from "@/api/utils"
 
 import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
 import { useStyles } from "@/hooks/useStyles"
@@ -59,6 +59,7 @@ const Incident = () => {
   const { isLoading, handleAsyncRequest: handleGetIncident } =
     useAsyncRequestHandler({
       request: getIncident,
+      isLoadingByDefault: true,
     })
 
   useEffect(() => {

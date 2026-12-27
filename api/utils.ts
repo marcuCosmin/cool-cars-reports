@@ -90,6 +90,18 @@ export const postIncident = (payload: PostIncidentPayload) =>
     payload,
   })
 
+export type IncidentDoc = {
+  description: string
+  creationTimestamp: number
+  status: "pending" | "resolved"
+}
+
+export const getIncident = (incidentId: string) =>
+  executeApiRequest<IncidentDoc>({
+    path: `/incidents/${incidentId}`,
+    method: "GET",
+  })
+
 export type Notification = {
   id: string
   creationTimestamp: number

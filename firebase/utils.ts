@@ -2,8 +2,6 @@ import { FirebaseError } from "firebase/app"
 import { signInWithCustomToken } from "firebase/auth"
 import {
   collection,
-  doc,
-  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -69,26 +67,6 @@ export type CheckDoc = {
   incidentsCount?: number
   hasUnresolvedIncidents?: boolean
 }
-
-export type IncidentDoc = {
-  description: string
-  creationTimestamp: number
-  driverId: string
-  status: "pending" | "resolved"
-}
-
-export const getIncident = withErrorPropagation(async (incidentId: string) => {
-  const incidentRef = doc(firestore, "incidents", incidentId)
-  const incidentSnapshot = await getDoc(incidentRef)
-
-  if (!incidentSnapshot.exists()) {
-    return
-  }
-
-  const incident = incidentSnapshot.data() as IncidentDoc
-
-  return incident
-})
 
 export const signIn = withErrorPropagation((authToken: string) =>
   signInWithCustomToken(firebaseAuth, authToken),

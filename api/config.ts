@@ -18,6 +18,7 @@ type ExecuteApiRequestProps =
         | "/cars/options"
         | `/reports-config/${QuestionsCategory}`
         | `/checks/${string}`
+        | `/incidents/${string}`
         | `/users/me/notifications?${string}`
         | "/users/me/notifications/unread-count"
       method: "GET"
