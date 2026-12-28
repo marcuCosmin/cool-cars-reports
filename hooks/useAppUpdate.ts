@@ -3,28 +3,35 @@ import {
   fetchUpdateAsync,
   reloadAsync,
 } from "expo-updates"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { AppState } from "react-native"
 
+import { useAsyncRequestHandler } from "@/hooks/useAsyncRequestHandler"
+
+const applyUpdate = async () => {
+  await fetchUpdateAsync()
+  await reloadAsync()
+}
+
 export const useAppUpdate = () => {
-  const [isCheckingForUpdate, setIsCheckingForUpdate] = useState(!__DEV__)
-  const [isUpdating, setIsUpdating] = useState(false)
+  const {
+    isLoading: isCheckingForUpdate,
+    handleAsyncRequest: handleUpdateCheck,
+  } = useAsyncRequestHandler({
+    request: checkForUpdateAsync,
+    isLoadingByDefault: !__DEV__,
+  })
+  const { isLoading: isUpdating, handleAsyncRequest: handleUpdate } =
+    useAsyncRequestHandler({ request: applyUpdate })
 
   const checkAndApplyUpdates = async () => {
-    setIsCheckingForUpdate(true)
+    const update = await handleUpdateCheck()
 
-    const { isAvailable } = await checkForUpdateAsync()
-
-    setIsCheckingForUpdate(false)
-
-    if (!isAvailable) {
+    if (!update?.isAvailable) {
       return
     }
 
-    setIsUpdating(true)
-
-    await fetchUpdateAsync()
-    await reloadAsync()
+    await handleUpdate()
   }
 
   useEffect(() => {
