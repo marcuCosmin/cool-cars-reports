@@ -4,18 +4,20 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit"
 
-import { getCheckSubmittedToday } from "@/firebase/utils"
+import { getCheckSubmittedToday } from "@/api/utils"
 
 type SubmittedCheckState = {
   isLoading: boolean
   id: string
   error: string
+  latestRequestId: string
 }
 
 const initialState: SubmittedCheckState = {
   isLoading: false,
   id: "",
   error: "",
+  latestRequestId: "",
 }
 
 export const fetchCheckSubmittedToday = createAsyncThunk(
@@ -32,20 +34,24 @@ const submittedCheckSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(fetchCheckSubmittedToday.pending, (state) => {
+    builder.addCase(fetchCheckSubmittedToday.pending, (state, action) => {
       state.isLoading = true
+      state.latestRequestId = action.meta.requestId
     })
     builder.addCase(fetchCheckSubmittedToday.fulfilled, (state, action) => {
+      if (action.meta.requestId !== state.latestRequestId) {
+        return
+      }
+
       state.isLoading = false
       state.error = ""
-
-      if (action.payload) {
-        state.id = action.payload.id
-      } else {
-        state.id = ""
-      }
+      state.id = action.payload.checkId ?? ""
     })
-    builder.addCase(fetchCheckSubmittedToday.rejected, (state) => {
+    builder.addCase(fetchCheckSubmittedToday.rejected, (state, action) => {
+      if (action.meta.requestId !== state.latestRequestId) {
+        return
+      }
+
       state.isLoading = false
       state.error = "Failed to execute the daily check verification"
       state.id = ""

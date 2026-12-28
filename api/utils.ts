@@ -60,6 +60,16 @@ export const getCheck = (checkId: string) =>
     method: "GET",
   })
 
+type GetCheckSubmittedTodayResponse = {
+  checkId: string | null
+}
+
+export const getCheckSubmittedToday = (carId: string) =>
+  executeApiRequest<GetCheckSubmittedTodayResponse>({
+    path: `/checks/mine/today?carId=${encodeURIComponent(carId)}`,
+    method: "GET",
+  })
+
 type PostCheckAnswersPayload = {
   answers: CheckAnswer[]
   odoReading: OdoReading

@@ -30,7 +30,6 @@ const getStyles = () =>
   }) as const
 
 export default function Index() {
-  const uid = useAppSelector(({ user }) => user.uid)
   const carsError = useAppSelector(({ cars }) => cars.error)
   const selectedCar = useAppSelector((state) => state.cars.selectedCar)
   const carsList = useAppSelector((state) => state.cars.carsList)
@@ -81,7 +80,7 @@ export default function Index() {
       return
     }
 
-    dispatch(fetchCheckSubmittedToday({ carId: selectedCar.id, uid }))
+    dispatch(fetchCheckSubmittedToday(selectedCar.id))
   }, [selectedCar.id])
 
   const onButtonClick = () => router.dismissTo("/reports")
