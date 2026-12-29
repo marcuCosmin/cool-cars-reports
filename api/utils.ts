@@ -105,7 +105,7 @@ type PostIncidentPayload = {
 
 export const postIncident = (payload: PostIncidentPayload) =>
   executeApiRequest({
-    path: "/cars/incidents",
+    path: "/incidents",
     method: "POST",
     payload,
   })

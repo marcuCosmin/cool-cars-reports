@@ -24,7 +24,7 @@ type ExecuteApiRequestProps =
       method: "GET"
     }
   | {
-      path: "/cars/incidents" | "/checks"
+      path: "/incidents" | "/checks"
       method: "POST"
       payload: Record<string, unknown>
     }
