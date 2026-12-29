@@ -1,8 +1,6 @@
 import { FirebaseError } from "firebase/app"
 import { signInWithCustomToken } from "firebase/auth"
 
-import { type Council } from "@/api/utils"
-
 import { firebaseAuth } from "./config"
 
 const withErrorPropagation =
@@ -43,21 +41,6 @@ export type OdoReadingUnit = "km" | "miles"
 export type OdoReading = {
   unit: OdoReadingUnit
   value: string
-}
-
-export type CheckDoc = {
-  council: Council
-  carId: string
-  creationTimestamp: number
-  startTimestamp: number
-  endTimestamp: number
-  driverId: string
-  odoReading: OdoReading
-  answers: CheckAnswer[]
-  faultsCount?: number
-  hasUnresolvedFaults?: boolean
-  incidentsCount?: number
-  hasUnresolvedIncidents?: boolean
 }
 
 export const signIn = withErrorPropagation((authToken: string) =>

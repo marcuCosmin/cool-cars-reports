@@ -4,7 +4,6 @@ import { initializeApp } from "firebase/app"
 //Ignoring the getReactNativePersistence import because there is a problem with firebase types
 //@ts-ignore
 import { getReactNativePersistence, initializeAuth } from "firebase/auth"
-import { getFirestore } from "firebase/firestore"
 
 const firebaseConfig = {
   apiKey: "AIzaSyDrMO_TAeVvE3Qf9eZ3uO_ZFNcJt9pB2js",
@@ -20,4 +19,3 @@ const firebaseApp = initializeApp(firebaseConfig)
 export const firebaseAuth = initializeAuth(firebaseApp, {
   persistence: getReactNativePersistence(ReactNativeAsyncStorage),
 })
-export const firestore = getFirestore(firebaseApp)
