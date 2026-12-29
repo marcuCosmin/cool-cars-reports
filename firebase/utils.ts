@@ -1,17 +1,9 @@
 import { FirebaseError } from "firebase/app"
 import { signInWithCustomToken } from "firebase/auth"
-import {
-  collection,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  where,
-} from "firebase/firestore"
 
 import { type Council } from "@/api/utils"
 
-import { firebaseAuth, firestore } from "./config"
+import { firebaseAuth } from "./config"
 
 const withErrorPropagation =
   <T extends (...args: any[]) => Promise<unknown>>(request: T) =>
@@ -70,28 +62,4 @@ export type CheckDoc = {
 
 export const signIn = withErrorPropagation((authToken: string) =>
   signInWithCustomToken(firebaseAuth, authToken),
-)
-
-export const getHighestOdoReading = withErrorPropagation(
-  async (carId: string) => {
-    const checksRef = collection(firestore, "checks")
-    const checksQuery = query(
-      checksRef,
-      where("carId", "==", carId),
-      orderBy("odoReading.value", "desc"),
-      limit(1),
-    )
-
-    const checksSnapshot = await getDocs(checksQuery)
-
-    if (checksSnapshot.empty) {
-      return 0
-    }
-
-    const [highestOdoReadingDoc] = checksSnapshot.docs.map(
-      (doc) => doc.data() as CheckDoc,
-    )
-
-    return Number(highestOdoReadingDoc.odoReading.value)
-  },
 )

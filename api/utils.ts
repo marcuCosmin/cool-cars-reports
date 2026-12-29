@@ -70,6 +70,16 @@ export const getCheckSubmittedToday = (carId: string) =>
     method: "GET",
   })
 
+type GetLatestOdoReadingResponse = {
+  odoReading: OdoReading | null
+}
+
+export const getLatestOdoReading = (carId: string) =>
+  executeApiRequest<GetLatestOdoReadingResponse>({
+    path: `/checks/latest-odo?carId=${encodeURIComponent(carId)}`,
+    method: "GET",
+  })
+
 type PostCheckAnswersPayload = {
   answers: CheckAnswer[]
   odoReading: OdoReading
