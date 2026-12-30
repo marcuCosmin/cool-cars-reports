@@ -1,6 +1,6 @@
-import { router, type RelativePathString } from "expo-router"
+import { router, useFocusEffect, type RelativePathString } from "expo-router"
 
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
 
 import { QUESTION_SECTIONS, type QuestionSection } from "@/firebase/utils"
 
@@ -8,9 +8,11 @@ import {
   selectCompletedSections,
   selectOdoReadingIsCompleted,
 } from "@/redux/answers.selectors"
+import { resetAnswers } from "@/redux/answersSlice"
 import { useAppDispatch, useAppSelector } from "@/redux/config"
 import { selectQuestionsBySection } from "@/redux/questions.selectors"
 import { fetchQuestions } from "@/redux/questionsSlice"
+import { showToast } from "@/redux/toastSlice"
 
 import { useStyles } from "@/hooks/useStyles"
 
@@ -66,6 +68,7 @@ export default function Check() {
 
     return "non-psv-questions"
   })
+  const startTimestamp = useAppSelector(({ answers }) => answers.startTimestamp)
   const answersAreLoading = useAppSelector(({ answers }) => answers.isLoading)
   const completedSections = useAppSelector(selectCompletedSections)
   const odoReadingIsCompleted = useAppSelector(selectOdoReadingIsCompleted)
@@ -93,6 +96,27 @@ export default function Check() {
   useEffect(() => {
     dispatch(fetchQuestions(questionsPath))
   }, [questionsPath])
+
+  const clearPreviousDayCheck = useCallback(() => {
+    if (!startTimestamp) {
+      return
+    }
+
+    const startDay = new Date(startTimestamp).toDateString()
+
+    if (startDay === new Date().toDateString()) {
+      return
+    }
+
+    dispatch(resetAnswers())
+    dispatch(
+      showToast(
+        "Your unfinished check from a previous day was cleared. Please start again.",
+      ),
+    )
+  }, [startTimestamp])
+
+  useFocusEffect(clearPreviousDayCheck)
 
   return (
     <View>
